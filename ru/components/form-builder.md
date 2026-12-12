@@ -304,6 +304,9 @@ FormBuilder::make('/crud/update')
         ])
 ```
 
+Чтобы [заблокировать фрагмент](/docs/{{version}}/components/fragment#loading-indicator) на время отправки формы, добавьте `withFragmentLoader('post-count')` после `async()` или `asyncMethod()`.
+Укажите имя фрагмента, у которого вызван метод `withLoader()`.
+
 Список событий для `FormBuilder`:
 
 - `JsEvent::FORM_SUBMIT` - submit формы,
