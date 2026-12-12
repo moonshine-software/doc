@@ -449,7 +449,9 @@ ActionButton::make('Button Label', '/endpoint')
 
 ### Loading indicator
 
-If you don't want to see the loading indicator when doing asynchronous functionality, you can disable it using the `withoutLoading()` method.
+When a button triggers `JsEvent::FRAGMENT_UPDATED`, it ignores repeated clicks until the fragment finishes updating.
+To [lock the fragment](/docs/{{version}}/components/fragment#loading-indicator) as soon as the button sends its request, use `withLoader()` on the fragment and `withFragmentLoader('post-count')` on the button.
+The `withoutLoading()` method hides only the button's own spinner.
 
 ```php
 ActionButton::make('Button Label', '/endpoint')

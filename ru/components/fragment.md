@@ -2,6 +2,7 @@
 
 - [Основы](#basics)
 - [Асинхронное взаимодействие](#async)
+- [Индикатор загрузки](#loading-indicator)
 - [Обновление при загрузке страницы](#update-on-load)
 - [Автообновление](#auto-update)
 
@@ -121,6 +122,78 @@ Fragment::make($components)
     ->name('fragment-name')
     ->withQueryParams(),
 ```
+
+<a name="loading-indicator"></a>
+## Индикатор загрузки
+
+Метод `withLoader()` показывает индикатор загрузки поверх фрагмента на время обновления.
+**MoonShine** устанавливает `aria-busy="true"`. Пока идёт обновление, элементы внутри фрагмента недоступны для мыши и клавиатуры.
+Индикатор также работает с [`updateOnLoad()`](#update-on-load) и [`autoUpdate()`](#auto-update).
+
+В этом примере кнопка **Refresh** обновляет количество публикаций без перезагрузки страницы.
+
+```php
+// torchlight! {"summaryCollapsedIndicator": "namespaces"}
+// [tl! collapse:6]
+use App\Models\Post;
+use MoonShine\Crud\Components\Fragment;
+use MoonShine\Support\AlpineJs;
+use MoonShine\Support\Enums\JsEvent;
+use MoonShine\UI\Components\ActionButton;
+use MoonShine\UI\Components\Metrics\Wrapped\ValueMetric;
+
+return [
+    Fragment::make([
+        ValueMetric::make('Posts')->value(Post::query()->count()),
+    ])
+        ->name('post-count')
+        ->withLoader(),
+
+    ActionButton::make('Refresh')
+        ->dispatchEvent(AlpineJs::event(JsEvent::FRAGMENT_UPDATED, 'post-count')),
+];
+```
+
+Пока фрагмент обновляется, кнопка игнорирует повторные нажатия.
+
+### Блокировка фрагмента с начала асинхронного запроса
+
+Если кнопка или форма сначала отправляет свой запрос, `withLoader()` покажет индикатор только при обновлении самого фрагмента.
+Чтобы заблокировать фрагмент сразу при нажатии кнопки или отправке формы, передайте его имя в `withFragmentLoader()`.
+
+Разместите кнопку синхронизации и форму создания публикации рядом с фрагментом `post-count` из предыдущего примера.
+После успешного запроса событие `JsEvent::FRAGMENT_UPDATED` обновит счётчик. Индикатор останется видимым на время обоих запросов.
+
+```php
+// torchlight! {"summaryCollapsedIndicator": "namespaces"}
+// [tl! collapse:6]
+use MoonShine\Support\AlpineJs;
+use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\Enums\JsEvent;
+use MoonShine\UI\Components\ActionButton;
+use MoonShine\UI\Components\FormBuilder;
+use MoonShine\UI\Fields\Text;
+
+$events = [AlpineJs::event(JsEvent::FRAGMENT_UPDATED, 'post-count')];
+
+return [
+    ActionButton::make('Sync posts', '/posts/sync')
+        ->async(method: HttpMethod::POST, events: $events)
+        ->withFragmentLoader('post-count'),
+
+    FormBuilder::make('/posts')
+        ->fields([Text::make('Title', 'title')])
+        ->async(events: $events)
+        ->withFragmentLoader('post-count'),
+];
+```
+
+Блокировка снимается после завершения всех запросов, в том числе при ошибке запроса или валидации формы.
+Если один из ответов заменяет фрагмент целиком, пока другой запрос ещё выполняется, сохраните прежнее имя и вызовите `withLoader()` у нового фрагмента. Тогда блокировка сохранится.
+
+> [!NOTE]
+> Метод `withFragmentLoader()` сам по себе не обновляет содержимое.
+> Для обновления вызовите событие `JsEvent::FRAGMENT_UPDATED` или верните HTML через `JsonResponse::make()->htmlData()`, указав CSS-селектор фрагмента.
 
 <a name="update-on-load"></a>
 ## Обновление при загрузке страницы

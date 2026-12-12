@@ -304,6 +304,9 @@ FormBuilder::make('/crud/update')
         ])
 ```
 
+To [lock a fragment](/docs/{{version}}/components/fragment#loading-indicator) while the form is submitting, add `withFragmentLoader('post-count')` after `async()` or `asyncMethod()`.
+Use the name of a fragment configured with `withLoader()`.
+
 Event list for `FormBuilder`:
 
 - `JsEvent::FORM_SUBMIT` - submit the form,

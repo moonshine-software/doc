@@ -449,7 +449,9 @@ ActionButton::make('Button Label', '/endpoint')
 
 ### Индикатор загрузки
 
-Если вы не хотите видеть индикатор загрузки при выполнении асинхронной работы, вы можете отключить его с помощью метода `withoutLoading()`.
+Если кнопка вызывает событие `JsEvent::FRAGMENT_UPDATED`, она игнорирует повторные нажатия до завершения обновления фрагмента.
+Чтобы [заблокировать фрагмент](/docs/{{version}}/components/fragment#loading-indicator) с начала запроса кнопки, вызовите `withLoader()` у фрагмента и передайте его имя в `withFragmentLoader('post-count')` у кнопки.
+Метод `withoutLoading()` скрывает только индикатор на самой кнопке.
 
 ```php
 ActionButton::make('Button Label', '/endpoint')

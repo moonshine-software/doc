@@ -80,6 +80,7 @@ In the **MoonShine** admin panel, several standard events are defined,
 the names of which can be conveniently obtained through the Enum `JsEvent`, but you can also call them from JS.
 
 - `fragment_updated:{componentName}`(`JsEvent::FRAGMENT_UPDATED`) - fragment update,
+- `fragment_loading:{componentName}`(`JsEvent::FRAGMENT_LOADING`) - [locks the fragment](/docs/{{version}}/components/fragment#loading-indicator) until the promise in `event.detail.until` settles,
 - `table_updated:{componentName}`(`JsEvent::TABLE_UPDATED`) - table update,
 - `table_reindex:{componentName}`(`JsEvent::TABLE_REINDEX`) - table index update on sorting,
 - `table_row_updated:{componentName}`(`JsEvent::TABLE_ROW_UPDATED`) - row update in the table,

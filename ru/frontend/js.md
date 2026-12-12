@@ -80,6 +80,7 @@ document.addEventListener("alpine:init", () => {
 названия которых удобно получать через Enum `JsEvent`, но вы также можете их вызвать из JS.
 
 - `fragment_updated:{componentName}`(`JsEvent::FRAGMENT_UPDATED`) - обновление фрагмента,
+- `fragment_loading:{componentName}`(`JsEvent::FRAGMENT_LOADING`) - [блокирует фрагмент](/docs/{{version}}/components/fragment#loading-indicator) до завершения промиса из `event.detail.until`,
 - `table_updated:{componentName}`(`JsEvent::TABLE_UPDATED`) - обновление таблицы,
 - `table_reindex:{componentName}`(`JsEvent::TABLE_REINDEX`) - обновление индекса таблицы при сортировке,
 - `table_row_updated:{componentName}`(`JsEvent::TABLE_ROW_UPDATED`) - обновление строки таблицы,
