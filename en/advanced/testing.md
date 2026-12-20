@@ -40,3 +40,29 @@ protected function setUp(): void
     $this->be($user, 'moonshine');
 }
 ```
+
+## Validation errors
+
+The resource's create and edit forms store validation errors in a [named error bag](https://laravel.com/docs/validation#named-error-bags) whose name is the resource's URI key.
+This keeps the errors of different forms on the same page apart, so assertions without the bag name do not find them:
+
+```php
+public function test_title_is_required(): void
+{
+    $resource = $this->getResource();
+
+    $this->post($resource->getRoute('crud.store'), ['title' => ''])
+        ->assertSessionHasErrors(['title'], errorBag: $resource->getUriKey());
+}
+```
+
+JSON requests receive the errors in Laravel's usual `422` response, so no bag name is needed:
+
+```php
+public function test_title_is_required_in_json_requests(): void
+{
+    $this->postJson($this->getResource()->getRoute('crud.store'), ['title' => ''])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['title']);
+}
+```

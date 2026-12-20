@@ -40,3 +40,29 @@ protected function setUp(): void
     $this->be($user, 'moonshine');
 }
 ```
+
+## Ошибки валидации
+
+Формы создания и редактирования ресурса сохраняют ошибки валидации в [именованный error bag](https://laravel.com/docs/validation#named-error-bags), имя которого совпадает с URI-ключом ресурса.
+Так ошибки разных форм на одной странице не смешиваются, поэтому проверки без имени bag их не найдут:
+
+```php
+public function test_title_is_required(): void
+{
+    $resource = $this->getResource();
+
+    $this->post($resource->getRoute('crud.store'), ['title' => ''])
+        ->assertSessionHasErrors(['title'], errorBag: $resource->getUriKey());
+}
+```
+
+JSON-запросы получают ошибки в обычном для Laravel ответе `422`, имя bag не нужно:
+
+```php
+public function test_title_is_required_in_json_requests(): void
+{
+    $this->postJson($this->getResource()->getRoute('crud.store'), ['title' => ''])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['title']);
+}
+```
