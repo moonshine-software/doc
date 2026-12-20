@@ -15,7 +15,7 @@ video: https://youtu.be/5o8qSf94Bf0?si=9dLj_SiXA1-w6hFo&t=1113
 <a name="query"></a>
 ## Queries
 
-It is often necessary to initially modify all resource queries to the database.
+It is often necessary to modify the queries that load the resource's lists (the index page table and other lists of records).
 You can easily override the `QueryBuilder` in the resource.
 
 ```php
@@ -37,6 +37,39 @@ class PostResource extends ModelResource
 
 > [!NOTE]
 > If you need to completely override the `Builder`, you can override the resource method `newQuery()`.
+
+> [!WARNING]
+> `modifyQueryBuilder()` does not apply when a single record is loaded: on the detail and form pages and in update and delete requests.
+> Those use [`modifyItemQueryBuilder()`](#receiving-a-record).
+> If the condition restricts which records a user may access, apply it in both methods (or use a global scope or a policy),
+> otherwise a hidden record can still be opened, changed or deleted by its id.
+
+```php
+// torchlight! {"summaryCollapsedIndicator": "namespaces"}
+// [tl! collapse:2]
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use MoonShine\Laravel\Resources\ModelResource;
+
+class PostResource extends ModelResource
+{
+    // ...
+
+    protected function modifyQueryBuilder(Builder $builder): Builder
+    {
+        return $this->onlyActive($builder);
+    }
+
+    protected function modifyItemQueryBuilder(Builder $builder): Builder
+    {
+        return $this->onlyActive($builder);
+    }
+
+    private function onlyActive(Builder $builder): Builder
+    {
+        return $builder->where('active', true);
+    }
+}
+```
 
 <a name="receiving-a-record"></a>
 ## Receiving a Record
