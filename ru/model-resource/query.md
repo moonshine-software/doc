@@ -15,7 +15,7 @@ video: https://youtu.be/bcFOkXuPSRk?si=YksYKURpk1koywfT&t=1113
 <a name="query"></a>
 ## Запросы
 
-Часто необходимо изначально изменить все запросы ресурса к базе данных.
+Часто необходимо изменить запросы, которые загружают списки ресурса (таблицу на индексной странице и другие списки записей).
 Вы можете легко переопределить `QueryBuilder` в ресурсе.
 
 ```php
@@ -37,6 +37,39 @@ class PostResource extends ModelResource
 
 > [!NOTE]
 > Если вам необходимо полностью переопределить `Builder`, то вы можете переопределить метод ресурса `newQuery()`.
+
+> [!WARNING]
+> `modifyQueryBuilder()` не применяется при загрузке одной записи: на детальной странице, странице формы и в запросах обновления и удаления.
+> Для них используется [`modifyItemQueryBuilder()`](#receiving-a-record).
+> Если условие ограничивает, к каким записям у пользователя есть доступ, примените его в обоих методах (или используйте глобальный scope или policy),
+> иначе скрытую запись всё равно можно открыть, изменить или удалить по её id.
+
+```php
+// torchlight! {"summaryCollapsedIndicator": "namespaces"}
+// [tl! collapse:2]
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use MoonShine\Laravel\Resources\ModelResource;
+
+class PostResource extends ModelResource
+{
+    // ...
+
+    protected function modifyQueryBuilder(Builder $builder): Builder
+    {
+        return $this->onlyActive($builder);
+    }
+
+    protected function modifyItemQueryBuilder(Builder $builder): Builder
+    {
+        return $this->onlyActive($builder);
+    }
+
+    private function onlyActive(Builder $builder): Builder
+    {
+        return $builder->where('active', true);
+    }
+}
+```
 
 <a name="receiving-a-record"></a>
 ## Получение записи
